@@ -7,3 +7,7 @@
 Thumbs.db
 
 Mobile/AGENTS.md
+
+# Backups locais de configuracao
+Backend/*.backup
+Backend/models/*.backup

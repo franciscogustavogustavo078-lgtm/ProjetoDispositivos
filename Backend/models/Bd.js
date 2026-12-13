@@ -1,14 +1,15 @@
-﻿const {Sequelize, DataTypes} = require('sequelize')
+﻿const { Sequelize } = require('sequelize');
 
-const sequelize = new Sequelize("pw3","root","",{
-    host:"localhost",
-    dialect:"mysql",
-    //dialect: 'sqlite',
-    storage: './database.sqlite', // Caminho onde o arquivo do banco serÃ¡ salvo 
-   logging:false
-
-});
-
+const sequelize = new Sequelize(
+    process.env.DB_NAME || 'pw3',
+    process.env.DB_USER || 'root',
+    process.env.DB_PASSWORD || '',
+    {
+        host: process.env.DB_HOST || 'localhost',
+        port: Number(process.env.DB_PORT || 3306),
+        dialect: 'mysql',
+        logging: false
+    }
+);
 
 exports.sequelize = sequelize;
-

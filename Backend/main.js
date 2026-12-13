@@ -2,7 +2,7 @@ const express = require('express');
 const cors = require('cors')
 const jwt = require("jsonwebtoken")
 const app = express();
-const port = 3000;
+const port = process.env.PORT || 3000;
 
 const sequelize = require('./models/Bd.js').sequelize;
 const {User} = require('./models/User.js');
@@ -12,7 +12,7 @@ const clienteController = require("./controller/ClienteController.js")
 const produtoController = require("./controller/ProdutoController.js")
 
 
-const SECRET ="MALHADAO"
+const SECRET = process.env.JWT_SECRET || "MALHADAO";
 
 app.use(express.json());
 app.use(cors({
@@ -118,6 +118,12 @@ app.use("/api/v1", verificaToken, require("./router/ClientRouter.js"));
 app.use("/api/v1", verificaToken, require("./router/FornecedorRouter.js"));
 */
 
+app.get('/health', (req, res) => {
+    return res.status(200).json({
+        status: 'ok',
+        message: 'API Fornecedor funcionando'
+    });
+});
 app.use("/api/v1", require("./router/UserRouter.js"));
 app.use("/api/v1", require("./router/ClientRouter.js"));
 app.use("/api/v1",  require("./router/ProdutoRouter.js"));
@@ -127,14 +133,21 @@ app.use("/api/v1",  require("./router/GarantiaRouter.js"));
 app.use("/api/v1",  require("./router/ClientRouter.js"));
 app.use("/api/v1",  require("./router/FornecedorRouter.js"));
 
-app.listen(port, () => {
-    sequelize.authenticate().then(
-        sequelize.sync().then(
-             console.log("synconizou")).catch((e)=>{
-            console.log(e)
-        })
-    ).catch( (e)=>{
-        console.log("erro ao conectar", e)
-    })
-    console.log(`Server is running on http://localhost:${port}`);
-});
+async function startServer() {
+    try {
+        await sequelize.authenticate();
+        console.log("Conexao com banco de dados OK");
+
+        await sequelize.sync();
+        console.log("Banco de dados sincronizado");
+
+        app.listen(port, '0.0.0.0', () => {
+            console.log(`Server is running on port ${port}`);
+        });
+    } catch (error) {
+        console.error("Erro ao iniciar servidor:", error);
+        process.exit(1);
+    }
+}
+
+startServer();
